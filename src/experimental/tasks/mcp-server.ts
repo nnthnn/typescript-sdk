@@ -7,7 +7,7 @@
 
 import type { McpServer, RegisteredTool, AnyToolHandler } from '../../server/mcp.js';
 import type { ZodRawShapeCompat, AnySchema } from '../../server/zod-compat.js';
-import type { ToolAnnotations, ToolExecution } from '../../types.js';
+import type { ToolAnnotations, ToolExecution, Icon } from '../../types.js';
 import type { ToolTaskHandler, TaskToolExecution } from './interfaces.js';
 
 /**
@@ -23,6 +23,7 @@ interface McpServerInternal {
         outputSchema: ZodRawShapeCompat | AnySchema | undefined,
         annotations: ToolAnnotations | undefined,
         execution: ToolExecution | undefined,
+        icons: Icon[] | undefined,
         _meta: Record<string, unknown> | undefined,
         handler: AnyToolHandler<ZodRawShapeCompat | undefined>
     ): RegisteredTool;
@@ -135,6 +136,7 @@ export class ExperimentalMcpServerTasks {
             config.outputSchema,
             config.annotations,
             execution,
+            undefined,
             config._meta,
             handler as AnyToolHandler<ZodRawShapeCompat | undefined>
         );

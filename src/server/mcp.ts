@@ -52,7 +52,8 @@ import {
     assertCompleteRequestPrompt,
     assertCompleteRequestResourceTemplate,
     CallToolRequest,
-    ToolExecution
+    ToolExecution,
+    Icon
 } from '../types.js';
 import { isCompletable, getCompleter } from './completable.js';
 import { UriTemplate, Variables } from '../shared/uriTemplate.js';
@@ -154,6 +155,7 @@ export class McpServer {
                                       }) as Tool['inputSchema'])
                                     : EMPTY_OBJECT_JSON_SCHEMA;
                             })(),
+                            icons: tool.icons,
                             annotations: tool.annotations,
                             execution: tool.execution,
                             _meta: tool._meta
@@ -876,6 +878,7 @@ export class McpServer {
         outputSchema: ZodRawShapeCompat | AnySchema | undefined,
         annotations: ToolAnnotations | undefined,
         execution: ToolExecution | undefined,
+        icons: Icon[] | undefined,
         _meta: Record<string, unknown> | undefined,
         handler: AnyToolHandler<ZodRawShapeCompat | undefined>
     ): RegisteredTool {
@@ -889,6 +892,7 @@ export class McpServer {
             outputSchema: getZodSchemaObject(outputSchema),
             annotations,
             execution,
+            icons,
             _meta,
             handler: handler,
             enabled: true,
@@ -909,6 +913,7 @@ export class McpServer {
                 if (typeof updates.outputSchema !== 'undefined') registeredTool.outputSchema = objectFromShape(updates.outputSchema);
                 if (typeof updates.callback !== 'undefined') registeredTool.handler = updates.callback;
                 if (typeof updates.annotations !== 'undefined') registeredTool.annotations = updates.annotations;
+                if (typeof updates.icons !== 'undefined') registeredTool.icons = updates.icons;
                 if (typeof updates._meta !== 'undefined') registeredTool._meta = updates._meta;
                 if (typeof updates.enabled !== 'undefined') registeredTool.enabled = updates.enabled;
                 this.sendToolListChanged();
@@ -1042,6 +1047,7 @@ export class McpServer {
             annotations,
             { taskSupport: 'forbidden' },
             undefined,
+            undefined,
             callback
         );
     }
@@ -1056,6 +1062,7 @@ export class McpServer {
             description?: string;
             inputSchema?: InputArgs;
             outputSchema?: OutputArgs;
+            icons?: Icon[];
             annotations?: ToolAnnotations;
             _meta?: Record<string, unknown>;
         },
@@ -1065,7 +1072,7 @@ export class McpServer {
             throw new Error(`Tool ${name} is already registered`);
         }
 
-        const { title, description, inputSchema, outputSchema, annotations, _meta } = config;
+        const { title, description, inputSchema, outputSchema, icons, annotations, _meta } = config;
 
         return this._createRegisteredTool(
             name,
@@ -1075,6 +1082,7 @@ export class McpServer {
             outputSchema,
             annotations,
             { taskSupport: 'forbidden' },
+            icons,
             _meta,
             cb as ToolCallback<ZodRawShapeCompat | undefined>
         );
@@ -1305,6 +1313,7 @@ export type RegisteredTool = {
     description?: string;
     inputSchema?: AnySchema;
     outputSchema?: AnySchema;
+    icons?: Icon[];
     annotations?: ToolAnnotations;
     execution?: ToolExecution;
     _meta?: Record<string, unknown>;
@@ -1318,6 +1327,7 @@ export type RegisteredTool = {
         description?: string;
         paramsSchema?: InputArgs;
         outputSchema?: OutputArgs;
+        icons?: Icon[];
         annotations?: ToolAnnotations;
         _meta?: Record<string, unknown>;
         callback?: ToolCallback<InputArgs>;
